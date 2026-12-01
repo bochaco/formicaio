@@ -47,10 +47,9 @@ const DEFAULT_LOGS_FOLDER: &str = "logs";
 const NODE_IDENTITY_KEY_FILE: &str = "node_identity.key";
 const NODE_LOG_FILENAME_PREFIX: &str = "ant-node.";
 
-// Consts used to download node binary from GitHub releases
-const ANT_NODE_GITHUB_REPO: &str = "WithAutonomi/ant-node";
-const GITHUB_API_URL: &str = "https://api.github.com";
-const DEFAULT_BIN_DOWNLOAD_BASE_URL: &str = "https://github.com/WithAutonomi/ant-node";
+// Consts used to download node binary from the official downloads server
+const DEFAULT_BIN_DOWNLOAD_BASE_URL: &str = "https://downloads.autonomi.com/ant-node";
+const LATEST_VERSION_MANIFEST: &str = "latest.json";
 
 #[derive(Debug, Error)]
 pub enum NativeNodesError {
@@ -949,7 +948,7 @@ impl NativeNodes {
     // Download/upgrade the master node binary which is used for new nodes to be spawned.
     // If no version is provided, it will upgrade only if existing node binary is not the latest version.
     // If bin_download_url is provided, it is used as the complete URL to the archive file;
-    // GitHub is not contacted and the version is discovered by running the downloaded binary.
+    // the downloads server manifest is not consulted and the version is discovered by running the downloaded binary.
     pub async fn upgrade_master_node_binary(
         &self,
         version: Option<&Version>,
@@ -957,7 +956,7 @@ impl NativeNodes {
     ) -> Result<Version, NativeNodesError> {
         let client = reqwest::Client::builder().user_agent("formicaio").build()?;
 
-        // When a custom full URL is provided, download directly without any GitHub interaction.
+        // When a custom full URL is provided, download directly without consulting the downloads server manifest.
         if let Some(full_url) = bin_download_url {
             logging::log!("[NodeMgr] Downloading node binary from custom URL: {full_url}");
             let response = match client.get(full_url).send().await {
@@ -1007,21 +1006,27 @@ impl NativeNodes {
             return Ok(downloaded_version);
         }
 
-        // Default: fetch latest version from GitHub and download from there.
+        // Default: fetch latest version from the downloads server's manifest and download from there.
         let version_to_download = match version {
             Some(v) => v.clone(),
             None => {
-                let url = format!("{GITHUB_API_URL}/repos/{ANT_NODE_GITHUB_REPO}/releases/latest");
-                let resp: serde_json::Value = client.get(&url).send().await?.json().await?;
-                let tag = resp["tag_name"]
+                let url = format!("{DEFAULT_BIN_DOWNLOAD_BASE_URL}/{LATEST_VERSION_MANIFEST}");
+                let resp: serde_json::Value = client
+                    .get(&url)
+                    .send()
+                    .await?
+                    .error_for_status()?
+                    .json()
+                    .await?;
+                let version = resp["version"]
                     .as_str()
                     .ok_or_else(|| {
-                        NativeNodesError::NodeBinDownloadError(
-                            "Missing tag_name in GitHub release response".to_string(),
-                        )
+                        NativeNodesError::NodeBinDownloadError(format!(
+                            "Missing version field in {url} response"
+                        ))
                     })?
                     .trim_start_matches('v');
-                tag.parse()?
+                version.parse()?
             }
         };
 
@@ -1040,9 +1045,8 @@ impl NativeNodes {
         );
 
         let archive_name = get_platform_archive_name()?;
-        let download_url = format!(
-            "{DEFAULT_BIN_DOWNLOAD_BASE_URL}/releases/download/v{version_to_download}/{archive_name}"
-        );
+        let download_url =
+            format!("{DEFAULT_BIN_DOWNLOAD_BASE_URL}/{version_to_download}/{archive_name}");
 
         logging::log!("[NodeMgr] Downloading from: {download_url}");
 

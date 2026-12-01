@@ -8,7 +8,7 @@ use std::time::Duration;
 pub enum MetricsMode {
     Http, // 0 — use the node's HTTP metrics endpoint
     #[default]
-    System,   // 1 — read CPU/memory from OS/Docker stats
+    System, // 1 — read CPU/memory from OS/Docker stats
     Disabled, // 2 — skip metrics entirely
 }
 
@@ -88,7 +88,7 @@ pub struct AppSettings {
     /// Controls how CPU and memory metrics are collected for each node.
     pub metrics_mode: MetricsMode,
     /// Optional custom base URL for downloading node binaries.
-    /// When None, falls back to the default GitHub releases URL.
+    /// When None, falls back to the official downloads server (downloads.autonomi.com).
     pub node_bin_download_url: Option<String>,
 }
 

@@ -308,7 +308,7 @@ fn SettingsForm(form: RwSignal<FormContent>, active_tab: RwSignal<u8>) -> impl I
                     description={
                         #[cfg(feature = "native")]
                         {
-                            "Full URL of the node binary archive to download. Leave empty to use the default GitHub releases URL."
+                            "Full URL of the node binary archive to download. Leave empty to use the official downloads server."
                         }
                         #[cfg(not(feature = "native"))]
                         {

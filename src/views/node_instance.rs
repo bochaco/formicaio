@@ -287,7 +287,7 @@ pub(super) fn NodeInstanceView(
                     <DetailItemView label="Disk Usage">
                         {move || value_or_dash(info.read().disk_usage.map(format_disk_usage))}
                     </DetailItemView>
-                    // Hidden until antnode's metrics endpoint returns — see types/metrics.rs
+                // Hidden until antnode's metrics endpoint returns — see types/metrics.rs
                 </div>
 
                 // Expanded Details
