@@ -11,11 +11,11 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 RUN ARCH=$(uname -m); \
     if [ "$ARCH" = "aarch64" ] || [ "$ARCH" = "arm64" ]; then \
-      URL="https://github.com/WithAutonomi/ant-node/releases/latest/download/ant-node-cli-linux-arm64.tar.gz"; \
+      URL="https://downloads.autonomi.com/ant-node/linux-arm64"; \
     else \
-      URL="https://github.com/WithAutonomi/ant-node/releases/latest/download/ant-node-cli-linux-x64.tar.gz"; \
+      URL="https://downloads.autonomi.com/ant-node/linux-x64"; \
     fi; \
-    curl -L "$URL" | tar xz -C ./
+    curl -fL "$URL" | tar xz -C ./
 RUN /app/ant-node --version
 
 FROM debian:bookworm-slim AS runtime
