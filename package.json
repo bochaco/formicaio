@@ -1,13 +1,13 @@
 {
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.3",
-    "daisyui": "^5.7",
-    "flowbite": "^4.0",
-    "postcss": "^8.5",
-    "tailwindcss": "^4.3.3"
+    "@tailwindcss/postcss": "^4.3.5",
+    "daisyui": "^5.8.3",
+    "flowbite": "^5.0.0",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5"
   },
   "dependencies": {
     "@serialport/list": "^13.0",
-    "puppeteer": "^25"
+    "puppeteer": "^26.1.0"
   }
 }
